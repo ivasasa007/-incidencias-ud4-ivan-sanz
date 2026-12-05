@@ -18,9 +18,9 @@
     nombre: { valueMissing: 'Escribe tu nombre y apellidos.' },
     email: {
       valueMissing: 'Escribe tu correo electrónico.',
-      typeMismatch: 'El correo no es válido. Ejemplo: nombre@centro.es'
+      typeMismatch: 'Escribe un correo con un formato como nombre@centro.es.'
     },
-    ubicacion: { valueMissing: 'Elige el aula o espacio donde está la avería.' },
+    ubicacion: { valueMissing: 'Selecciona el aula o espacio donde ocurrió la incidencia. Si no está en la lista, elige «Otro espacio».' },
     tipo: { valueMissing: 'Indica el tipo de incidencia.' },
     prioridad: { valueMissing: 'Indica la prioridad de la incidencia.' },
     fecha: {
@@ -28,8 +28,8 @@
       rangeOverflow: 'La fecha no puede ser posterior a hoy.'
     },
     descripcion: {
-      valueMissing: 'Describe qué ocurre.',
-      tooShort: 'Explica un poco más: la descripción necesita al menos 20 caracteres.'
+      valueMissing: 'Escribe qué ha pasado en la descripción. Tiene que tener al menos 20 caracteres.',
+      tooShort: 'Añade más detalles hasta que la descripción tenga al menos 20 caracteres.'
     }
   };
 
@@ -176,28 +176,52 @@
     resumen.hidden = true;
   };
 
+  const validarDuranteEdicion = (nombre) => {
+    validarCampo(nombre);
+    if (!resumen.hidden) {
+      const fallos = nombresCampos().filter((campo) => {
+        const error = document.getElementById(`${campo}-error`);
+        return error && !error.hidden;
+      });
+      mostrarResumen(fallos, false);
+    }
+  };
+
   // ---------- 8. Validación mientras se rellena ----------
   // Al salir de un campo con texto, se comprueba.
   form.addEventListener('focusout', (e) => {
     const el = e.target;
     if (!el.name || BOTONES.includes(el.type) || el.type === 'radio' || el.type === 'checkbox') return;
-    if (el.value.trim() !== '' || el.hasAttribute('aria-invalid')) validarCampo(el.name);
+    if (el.value.trim() !== '' || el.hasAttribute('aria-invalid')) validarDuranteEdicion(el.name);
   });
   // Radios, casillas y desplegables se comprueban al cambiar.
   form.addEventListener('change', (e) => {
     const el = e.target;
     if (el.name && (el.type === 'radio' || el.type === 'checkbox' || el.tagName === 'SELECT')) {
-      validarCampo(el.name);
+      validarDuranteEdicion(el.name);
     }
   });
   // Si un campo tenía error, el mensaje desaparece en cuanto se corrige.
   form.addEventListener('input', (e) => {
     const el = e.target;
-    if (el.name && el.hasAttribute('aria-invalid')) validarCampo(el.name);
+    if (el.name && el.hasAttribute('aria-invalid')) validarDuranteEdicion(el.name);
   });
 
   // ---------- 9. Resumen de errores con enlaces a cada campo ----------
-  const mostrarResumen = (fallos) => {
+  const mostrarResumen = (fallos, enfocar = true) => {
+    if (fallos.length === 0) {
+      resumen.hidden = true;
+      return;
+    }
+    const estado = JSON.stringify(fallos.map((nombre) => [
+      nombre, document.getElementById(`${nombre}-error`).textContent
+    ]));
+    if (!resumen.hidden && resumen.dataset.estado === estado) {
+      if (enfocar) resumen.focus();
+      return;
+    }
+
+    resumen.dataset.estado = estado;
     resumen.replaceChildren();
     const titulo = document.createElement('h2');
     titulo.textContent = fallos.length === 1
@@ -220,7 +244,7 @@
     });
     resumen.append(titulo, lista);
     resumen.hidden = false;
-    resumen.focus();
+    if (enfocar) resumen.focus();
   };
 
   // ---------- 10. Envío (simulado) ----------

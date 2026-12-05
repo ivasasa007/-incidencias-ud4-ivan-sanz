@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Registro de incidencias del instituto</title>
+  <link rel="stylesheet" href="css/estilos.css">
   <script src="js/formulario.js" defer></script>
   
   <script type="text/javascript">
@@ -13,103 +14,111 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zk6obxz2xz");
 </script>
-  
 </head>
 <body>
-  <main>
-    <h1>Registro de incidencias del instituto</h1>
-    <p>Usa este formulario para avisar de una avería o un problema en el centro.</p>
-    <p>Los campos marcados con * son obligatorios. Para las pruebas, usa datos inventados.</p>
+  <main class="pagina">
+    <header class="cabecera">
+      <h1>Registro de incidencias del instituto</h1>
+      <p>Comunica una avería o un problema en el centro.</p>
+    </header>
+    <div class="contenido">
+      <p class="obligatorios">Los campos con * son obligatorios. Para las pruebas, usa datos inventados.</p>
 
-    <form id="form-incidencia" method="post">
-      <div>
-        <label for="nombre">Nombre y apellidos *</label>
-        <input type="text" id="nombre" name="nombre" required>
-      </div>
+      <form id="form-incidencia" method="post">
+        <section class="seccion" aria-labelledby="titulo-incidencia">
+          <h2 id="titulo-incidencia">Datos de la incidencia</h2>
+          <div class="campo campo-ubicacion">
+            <label for="ubicacion">Aula o espacio *</label>
+            <select id="ubicacion" name="ubicacion" aria-describedby="ubicacion-ayuda" required>
+              <option value="">Elige un aula o espacio…</option>
+              <option value="aula-2-14">Aula 2.14</option>
+              <option value="aula-informatica">Aula de informática</option>
+              <option value="biblioteca">Biblioteca</option>
+              <option value="patio">Patio</option>
+              <option value="pasillo">Pasillo</option>
+              <option value="otro">Otro espacio</option>
+            </select>
+            <p id="ubicacion-ayuda" class="ayuda">Si no aparece el aula, elige «Otro espacio» e indica cuál en la descripción.</p>
+          </div>
+          <fieldset class="opciones">
+            <legend>Tipo de incidencia *</legend>
+            <div class="opcion">
+              <input type="radio" id="tipo-hardware" name="tipo" value="hardware" required>
+              <label for="tipo-hardware">Hardware</label>
+            </div>
+            <div class="opcion">
+              <input type="radio" id="tipo-software" name="tipo" value="software">
+              <label for="tipo-software">Software</label>
+            </div>
+            <div class="opcion">
+              <input type="radio" id="tipo-red" name="tipo" value="red">
+              <label for="tipo-red">Red</label>
+            </div>
+            <div class="opcion">
+              <input type="radio" id="tipo-mobiliario" name="tipo" value="mobiliario">
+              <label for="tipo-mobiliario">Mobiliario</label>
+            </div>
+            <div class="opcion">
+              <input type="radio" id="tipo-otro" name="tipo" value="otro">
+              <label for="tipo-otro">Otro</label>
+            </div>
+          </fieldset>
+          <fieldset class="opciones">
+            <legend>Prioridad *</legend>
+            <div class="opcion">
+              <input type="radio" id="prio-baja" name="prioridad" value="baja" required>
+              <label for="prio-baja">Baja</label>
+            </div>
+            <div class="opcion">
+              <input type="radio" id="prio-media" name="prioridad" value="media">
+              <label for="prio-media">Media</label>
+            </div>
+            <div class="opcion">
+              <input type="radio" id="prio-alta" name="prioridad" value="alta">
+              <label for="prio-alta">Alta</label>
+            </div>
+          </fieldset>
+          <div class="campos-dobles">
+            <div class="campo">
+              <label for="fecha">Fecha en que se detectó la incidencia *</label>
+              <input type="date" id="fecha" name="fecha" required>
+            </div>
+            <div class="campo">
+              <label for="inventario">N.º de inventario (opcional)</label>
+              <input type="text" id="inventario" name="inventario">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="descripcion">Descripción *</label>
+            <p id="descripcion-ayuda" class="ayuda">Describe el problema con al menos 20 caracteres.</p>
+            <textarea id="descripcion" name="descripcion" rows="5" minlength="20"
+              aria-describedby="descripcion-ayuda" required></textarea>
+          </div>
+        </section>
 
-      <div>
-        <label for="email">Correo electrónico *</label>
-        <input type="email" id="email" name="email" required>
-      </div>
+        <section class="seccion" aria-labelledby="titulo-contacto">
+          <h2 id="titulo-contacto">Datos de contacto</h2>
+          <div class="campos-dobles">
+            <div class="campo">
+              <label for="nombre">Nombre y apellidos *</label>
+              <input type="text" id="nombre" name="nombre" required>
+            </div>
+            <div class="campo">
+              <label for="email">Correo electrónico *</label>
+              <input type="email" id="email" name="email" required>
+            </div>
+          </div>
+        </section>
 
-      <div>
-        <label for="ubicacion">Ubicación *</label>
-        <select id="ubicacion" name="ubicacion" required>
-          <option value="">Elige un aula o espacio…</option>
-          <option value="aula-2-14">Aula 2.14</option>
-          <option value="aula-informatica">Aula de informática</option>
-          <option value="biblioteca">Biblioteca</option>
-          <option value="patio">Patio</option>
-          <option value="pasillo">Pasillo</option>
-          <option value="otro">Otro espacio</option>
-        </select>
-      </div>
-
-      <fieldset>
-        <legend>Tipo de incidencia *</legend>
-        <div>
-          <input type="radio" id="tipo-hardware" name="tipo" value="hardware" required>
-          <label for="tipo-hardware">Hardware</label>
+        <div class="acciones">
+          <button type="submit">Enviar incidencia</button>
+          <button type="reset">Limpiar</button>
         </div>
-        <div>
-          <input type="radio" id="tipo-software" name="tipo" value="software">
-          <label for="tipo-software">Software</label>
-        </div>
-        <div>
-          <input type="radio" id="tipo-red" name="tipo" value="red">
-          <label for="tipo-red">Red</label>
-        </div>
-        <div>
-          <input type="radio" id="tipo-mobiliario" name="tipo" value="mobiliario">
-          <label for="tipo-mobiliario">Mobiliario</label>
-        </div>
-        <div>
-          <input type="radio" id="tipo-otro" name="tipo" value="otro">
-          <label for="tipo-otro">Otro</label>
-        </div>
-      </fieldset>
-
-      <div>
-        <label for="inventario">Número de inventario del equipo</label>
-        <input type="text" id="inventario" name="inventario">
-      </div>
-
-      <fieldset>
-        <legend>Prioridad *</legend>
-        <div>
-          <input type="radio" id="prio-baja" name="prioridad" value="baja" required>
-          <label for="prio-baja">Baja</label>
-        </div>
-        <div>
-          <input type="radio" id="prio-media" name="prioridad" value="media">
-          <label for="prio-media">Media</label>
-        </div>
-        <div>
-          <input type="radio" id="prio-alta" name="prioridad" value="alta">
-          <label for="prio-alta">Alta</label>
-        </div>
-      </fieldset>
-
-      <div>
-        <label for="fecha">Fecha en que se detectó la incidencia *</label>
-        <input type="date" id="fecha" name="fecha" required>
-      </div>
-
-      <div>
-        <label for="descripcion">Descripción *</label>
-        <p id="descripcion-ayuda">Describe el problema con al menos 20 caracteres.</p>
-        <textarea id="descripcion" name="descripcion" rows="5" minlength="20"
-          aria-describedby="descripcion-ayuda" required></textarea>
-      </div>
-
-      <p>
-        <button type="submit">Enviar</button>
-        <button type="reset">Limpiar</button>
-      </p>
-    </form>
-    <noscript>
-      <p>Activa JavaScript para validar y simular el envío del formulario.</p>
-    </noscript>
+      </form>
+      <noscript>
+        <p>Activa JavaScript para validar y simular el envío del formulario.</p>
+      </noscript>
+    </div>
   </main>
 </body>
 </html>
