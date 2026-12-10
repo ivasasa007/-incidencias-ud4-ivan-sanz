@@ -162,10 +162,15 @@
       error.textContent = texto;
       error.hidden = texto === '';
     }
-    controles.forEach((c) => {
-      if (texto) c.setAttribute('aria-invalid', 'true');
-      else c.removeAttribute('aria-invalid');
-    });
+    if (primero.type === 'radio') {
+      const grupo = primero.closest('fieldset');
+      grupo?.classList.toggle('grupo-invalido', texto !== '');
+    } else {
+      controles.forEach((c) => {
+        if (texto) c.setAttribute('aria-invalid', 'true');
+        else c.removeAttribute('aria-invalid');
+      });
+    }
     return texto === '';
   };
 

@@ -172,7 +172,8 @@ textarea { margin-top: 0.35rem; }
   outline-offset: 2px;
 }
 
-.campo [aria-invalid="true"], .opcion input[aria-invalid="true"] + label {
+.campo [aria-invalid="true"],
+.opciones.grupo-invalido .opcion input + label {
   border: 2px solid var(--error);
 }
 .error {
