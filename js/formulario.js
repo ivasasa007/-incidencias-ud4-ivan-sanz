@@ -18,7 +18,7 @@
     nombre: { valueMissing: 'Escribe tu nombre y apellidos.' },
     email: {
       valueMissing: 'Escribe tu correo electrónico.',
-      typeMismatch: 'Escribe un correo con un formato como nombre@centro.es.'
+      typeMismatch: 'El formato del correo es incorrecto. Escribe una dirección completa como nombre@centro.es.'
     },
     ubicacion: { valueMissing: 'Selecciona el aula o espacio donde ocurrió la incidencia. Si no está en la lista, elige «Otro espacio».' },
     tipo: { valueMissing: 'Indica el tipo de incidencia.' },
@@ -96,20 +96,18 @@
   const resumen = document.createElement('div');
   resumen.id = 'resumen-errores';
   resumen.className = 'resumen-errores';
-  resumen.setAttribute('role', 'alert');
+  resumen.setAttribute('role', 'region');
+  resumen.setAttribute('aria-labelledby', 'resumen-titulo');
+  resumen.setAttribute('aria-describedby', 'resumen-campos');
   resumen.tabIndex = -1;
   resumen.hidden = true;
   form.prepend(resumen);
 
-  let aviso = document.getElementById('confirmacion');
-  if (!aviso) {
-    aviso = document.createElement('p');
-    aviso.id = 'confirmacion';
-    form.after(aviso);
-  }
-  aviso.setAttribute('role', 'status');
-  aviso.tabIndex = -1;
-  aviso.hidden = true;
+  const aviso = document.getElementById('confirmacion');
+  const limpiarAviso = () => {
+    aviso.textContent = '';
+    aviso.classList.remove('confirmacion');
+  };
 
   // ---------- 7. Validación de un campo ----------
   const mensajeError = (nombre) => {
@@ -159,7 +157,7 @@
       controles.forEach((c) => anadirDescribedBy(c, idError));
     }
     if (error) {
-      error.textContent = texto;
+      if (error.textContent !== texto) error.textContent = texto;
       error.hidden = texto === '';
     }
     if (primero.type === 'radio') {
@@ -229,12 +227,18 @@
     resumen.dataset.estado = estado;
     resumen.replaceChildren();
     const titulo = document.createElement('h2');
+    titulo.id = 'resumen-titulo';
     titulo.textContent = fallos.length === 1
       ? 'Hay 1 campo por corregir'
       : `Hay ${fallos.length} campos por corregir`;
     const lista = document.createElement('ul');
+    const nombresConError = [];
     fallos.forEach((nombre) => {
       const control = controlesDe(nombre)[0];
+      const etiqueta = control.type === 'radio'
+        ? control.closest('fieldset')?.querySelector('legend')
+        : control.labels?.[0];
+      nombresConError.push(etiqueta?.textContent.replace(/\s*\*\s*$/, '').trim() || nombre);
       if (!control.id) control.id = `campo-${nombre}`;
       const enlace = document.createElement('a');
       enlace.href = `#${control.id}`;
@@ -247,7 +251,10 @@
       li.append(enlace);
       lista.append(li);
     });
-    resumen.append(titulo, lista);
+    const campos = document.createElement('p');
+    campos.id = 'resumen-campos';
+    campos.textContent = `Revisa: ${nombresConError.join(', ')}.`;
+    resumen.append(titulo, campos, lista);
     resumen.hidden = false;
     if (enfocar) resumen.focus();
   };
@@ -257,7 +264,7 @@
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    aviso.hidden = true;
+    limpiarAviso();
 
     const fallos = nombresCampos().filter((n) => !validarCampo(n));
     if (fallos.length > 0) {
@@ -279,9 +286,7 @@
     console.table(Object.fromEntries(new FormData(form)));
 
     aviso.textContent = `Incidencia ${codigo} registrada correctamente${lugar ? ` (${lugar})` : ''}. Guarda este código para consultarla.`;
-    aviso.className = 'confirmacion';
-    aviso.hidden = false;
-    aviso.focus();
+    aviso.classList.add('confirmacion');
     eventoClarity('incidencia_enviada');
 
     reseteoInterno = true;
@@ -302,7 +307,7 @@
         e.preventDefault();
         return;
       }
-      aviso.hidden = true;
+      limpiarAviso();
       eventoClarity('formulario_limpiado');
     }
     reseteoInterno = false;
