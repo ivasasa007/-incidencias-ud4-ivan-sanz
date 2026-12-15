@@ -101,6 +101,15 @@
   resumen.setAttribute('aria-describedby', 'resumen-campos');
   resumen.tabIndex = -1;
   resumen.hidden = true;
+
+  // Las referencias ARIA apuntan a elementos presentes desde la carga.
+  const titulo = document.createElement('h2');
+  titulo.id = 'resumen-titulo';
+  titulo.textContent = 'Campos por corregir';
+  const campos = document.createElement('p');
+  campos.id = 'resumen-campos';
+  const lista = document.createElement('ul');
+  resumen.append(titulo, campos, lista);
   form.prepend(resumen);
 
   const aviso = document.getElementById('confirmacion');
@@ -225,13 +234,10 @@
     }
 
     resumen.dataset.estado = estado;
-    resumen.replaceChildren();
-    const titulo = document.createElement('h2');
-    titulo.id = 'resumen-titulo';
+    lista.replaceChildren();
     titulo.textContent = fallos.length === 1
       ? 'Hay 1 campo por corregir'
       : `Hay ${fallos.length} campos por corregir`;
-    const lista = document.createElement('ul');
     const nombresConError = [];
     fallos.forEach((nombre) => {
       const control = controlesDe(nombre)[0];
@@ -251,10 +257,7 @@
       li.append(enlace);
       lista.append(li);
     });
-    const campos = document.createElement('p');
-    campos.id = 'resumen-campos';
     campos.textContent = `Revisa: ${nombresConError.join(', ')}.`;
-    resumen.append(titulo, campos, lista);
     resumen.hidden = false;
     if (enfocar) resumen.focus();
   };
